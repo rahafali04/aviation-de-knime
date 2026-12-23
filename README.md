@@ -60,4 +60,34 @@ aviation-de-knime/
    - Executed all nodes to green status[cite: 8].
 3. **Star Schema Join & Curated Export (`workflows/02_join_and_model`):**
    - Joined `ntsb_clean.csv` and `weather_clean.csv` on `event_id` using `Joiner`[cite: 5, 7, 9].
-   - **Dim_Weather_Condition:** Filtered to `weather_code` and `weather_condition`, removed duplicates (`Remove duplicate rows`), and exported `data/curated/Dim_Weather_Condition.csv`[cite: 1, 6, 7, 9]
+   - **Dim_Weather_Condition:** Filtered to `weather_code` and `weather_condition`, removed duplicates (`Remove duplicate rows`), and exported `data/curated/Dim_Weather_Condition.csv`[cite: 1, 6, 7, 9].
+   - **Dim_Aircraft:** Filtered to `phase_of_flight`, removed duplicates (`Remove duplicate rows`), and exported `data/curated/Dim_Aircraft.csv`[cite: 2, 3, 6, 7, 9].
+   - **Fact_Incidents:** Excluded `weather_condition`, retained keys, location/operational fields, and metrics (`event_id`, `event_date`, `location`, `country`, `latitude`, `longitude`, `injury_severity`, `total_fatal_injuries`, `phase_of_flight`, `weather_code`, `temp_mean_c`, `precip_mm`, `wind_max_kmh`), and exported `data/curated/Fact_Incidents.csv`[cite: 4, 5, 7, 9].
+4. **BigQuery Warehouse & SQL Queries (`sql/queries.sql`):**
+   - Loaded `Dim_Aircraft`, `Dim_Weather_Condition`, and `Fact_Incidents` into BigQuery dataset `sonorous-parsec-452413-a4.aviation_curated`[cite: 13].
+   - Wrote and executed **Q1–Q5** in `sql/queries.sql` and captured result screenshots[cite: 13].
+   - **Q1 compatibility note:** `Dim_Aircraft` is joined using `TRIM` and `COALESCE` against the BigQuery-imported column name (`string_field_0`) so the SQL matches the captured screenshot exactly[cite: 13].
+
+## Analytical Questions (`sql/queries.sql`)
+1. **Q1 – Flight Phases & Fatalities:** Which `phase_of_flight` values record the highest `total_fatal_injuries`, and what is the average fatal injuries per incident in each phase?
+2. **Q2 – Weather Conditions & Severity:** Which `weather_code` and `weather_condition` values appear most frequently in joined incidents, and are `total_fatal_injuries` higher in adverse weather compared to clear conditions?
+3. **Q3 – Temperature, Precipitation & Injury Severity:** How is `injury_severity` distributed across `temp_mean_c` and `precip_mm` buckets?
+4. **Q4 – High Wind Impact:** Do incidents where `wind_max_kmh` exceeds a threshold (e.g., `35 km/h`) have a higher share of fatal or severe incidents?
+5. **Q5 – Geography & Timeline:** Which `country` and `location` entries record the most incidents, and how does incident volume change over `event_date`?
+
+## 8 Data Quality Rules
+1. `event_id` is non-null and trimmed across NTSB records.
+2. Duplicate NTSB incident records are isolated into `data/clean/bad_rows/`[cite: 8, 9].
+3. Duplicate weather records are isolated into `data/clean/bad_rows/`[cite: 8, 9].
+4. Leading and trailing whitespace is removed from text fields prior to joins[cite: 8].
+5. Missing values are handled via `Missing Value` prior to curated export[cite: 8].
+6. `weather_code` is deduplicated in `Dim_Weather_Condition`[cite: 1, 6, 7].
+7. `phase_of_flight` is deduplicated in `Dim_Aircraft`[cite: 2, 3, 6, 7].
+8. `weather_condition` is excluded from `Fact_Incidents` to avoid duplicate storage alongside `Dim_Weather_Condition`[cite: 1, 4, 5].
+
+## How to Run
+1. Open `workflows/01_ingest_and_clean` in KNIME Analytics Platform and execute all nodes to generate `data/clean/` and `data/clean/bad_rows/`[cite: 8, 9, 12].
+2. Open `workflows/02_join_and_model` in KNIME and execute all nodes to generate `data/curated/*.csv`[cite: 7, 9, 12].
+3. Load the three curated CSVs into BigQuery dataset `sonorous-parsec-452413-a4.aviation_curated` and run `sql/queries.sql`[cite: 9, 13].
+
+## Team Contributions
