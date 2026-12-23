@@ -1,0 +1,2 @@
+"event_id","event_date","location","country","latitude","longitude","injury_severity","total_fatal_injuries","weather_condition","phase_of_flight","Duplicate Status"
+"20050323X00351","2005-03-09","Frederick, MD","United States",39.4175,-77.374167,"Non-Fatal",,"VMC","TAXI","duplicate"
