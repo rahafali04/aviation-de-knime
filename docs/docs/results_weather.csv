@@ -1,0 +1,5 @@
+"weather_group","Count*(event_id)","Mean(is_fatal)","Sum(is_fatal)","Sum(total_fatal_injuries)"
+"Rain / Drizzle",218,0.25688073394495387,56,295
+"Cloudy",298,0.18791946308724838,56,87
+"Clear",53,0.1886792452830189,10,23
+"Snow",30,0.16666666666666669,5,9

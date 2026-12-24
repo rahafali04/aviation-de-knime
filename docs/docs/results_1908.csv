@@ -1,0 +1,7 @@
+"weather_from_summary","Count*(Date)","Sum(Fatalities)","Mean(Fatalities)"
+"Fog / Low visibility",448,9797,21.868303571428573
+"Storm / Thunderstorm",273,6778,24.827838827838814
+"Rain",102,2884,28.27450980392157
+"Ice / Snow",164,2798,17.060975609756095
+"Wind / Turbulence",85,1757,20.670588235294122
+"Clouds",75,1534,20.453333333333333
